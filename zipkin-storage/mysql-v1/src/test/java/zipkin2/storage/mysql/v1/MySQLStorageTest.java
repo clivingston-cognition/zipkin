@@ -12,6 +12,7 @@ import zipkin2.CheckResult;
 import zipkin2.Component;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -32,6 +33,20 @@ class MySQLStorageTest {
     DataSource dataSource = mock(DataSource.class);
     assertThat(storage(dataSource).autocompleteTags().getKeys().execute())
       .containsOnlyOnce("http.method");
+  }
+
+  @Test void writeSpans_emptyDoesNotThrow() throws Exception {
+    DataSource dataSource = mock(DataSource.class);
+
+    storage(dataSource).writeSpans(List.of());
+  }
+
+  @Test void writeSpans_rejectsNull() {
+    DataSource dataSource = mock(DataSource.class);
+
+    assertThatThrownBy(() -> storage(dataSource).writeSpans(null))
+      .isInstanceOf(NullPointerException.class)
+      .hasMessage("spans == null");
   }
 
   static MySQLStorage storage(DataSource dataSource) {
