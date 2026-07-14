@@ -178,6 +178,8 @@ public final class HttpCall<V> extends Call.Base<V> {
     final HttpResponse response;
     try (SafeCloseable ignored =
            Clients.withContextCustomizer(ctx -> ctx.logBuilder().name(name))) {
+      System.out.println("[RPC DEBUG] Outbound Elasticsearch HTTP request: name=" + name
+        + " request=" + request.get());
       response = httpClient.execute(request.get());
     }
     CompletableFuture<AggregatedHttpResponse> responseFuture =

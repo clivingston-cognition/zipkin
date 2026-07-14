@@ -32,6 +32,8 @@ final class BasicAuthInterceptor extends SimpleDecoratingHttpClient {
     if (credentials != null) {
       ctx.addAdditionalRequestHeader(HttpHeaderNames.AUTHORIZATION, credentials);
     }
+    System.out.println("[RPC DEBUG] Outbound Elasticsearch HTTP request (basic auth): "
+      + req.method() + " " + req.path());
     return unwrap().execute(ctx, req);
   }
 }

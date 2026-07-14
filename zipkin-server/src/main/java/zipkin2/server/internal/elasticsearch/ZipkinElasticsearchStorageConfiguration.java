@@ -189,6 +189,8 @@ public class ZipkinElasticsearchStorageConfiguration {
             spanCustomizer.name(name);
           }
         }
+        System.out.println("[RPC DEBUG] Outbound Elasticsearch HTTP request (traced): "
+          + req.method() + " " + req.path());
         return delegate.execute(ctx, req);
       });
       // the tracing decorator is added last so that it encloses the attempt to overwrite the name.

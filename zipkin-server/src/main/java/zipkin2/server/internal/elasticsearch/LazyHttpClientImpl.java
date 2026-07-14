@@ -71,6 +71,8 @@ final class LazyHttpClientImpl implements LazyHttpClient {
             MeterIdPrefixFunction.ofDefault("elasticsearch-healthcheck")));
           options.decorator((delegate, ctx, req) -> {
             ctx.logBuilder().name("health-check");
+            System.out.println("[RPC DEBUG] Outbound Elasticsearch health-check HTTP request: "
+              + req.method() + " " + req.path());
             return delegate.execute(ctx, req);
           });
           return options;
