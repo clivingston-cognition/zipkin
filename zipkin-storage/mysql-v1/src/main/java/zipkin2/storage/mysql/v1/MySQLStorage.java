@@ -4,6 +4,7 @@
  */
 package zipkin2.storage.mysql.v1;
 
+import java.io.IOException;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -14,6 +15,7 @@ import org.jooq.ExecuteListenerProvider;
 import org.jooq.conf.Settings;
 import zipkin2.Call;
 import zipkin2.CheckResult;
+import zipkin2.Span;
 import zipkin2.internal.Nullable;
 import zipkin2.storage.AutocompleteTags;
 import zipkin2.storage.ServiceAndSpanNames;
@@ -144,6 +146,19 @@ public final class MySQLStorage extends StorageComponent {
 
   @Override public SpanConsumer spanConsumer() {
     return new MySQLSpanConsumer(dataSourceCallFactory, schema());
+  }
+
+  /**
+   * Synchronously writes the given spans in a single batch, blocking until the insert completes.
+   *
+   * <p>This is a convenience over {@link #spanConsumer()} for callers that want to write a batch
+   * of spans directly rather than manage a {@link Call}. An empty list is a no-op.
+   *
+   * @throws IOException if the batch insert fails
+   */
+  public void writeSpans(List<Span> spans) throws IOException {
+    if (spans == null) throw new NullPointerException("spans == null");
+    spanConsumer().accept(spans).execute();
   }
 
   @Override public CheckResult check() {
